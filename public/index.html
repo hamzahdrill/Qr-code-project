@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>URL to QR Code</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: system-ui, sans-serif;
+        background: #f4f6f8;
+        color: #1b2733;
+      }
+      main {
+        width: min(92vw, 420px);
+        padding: 2rem;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        text-align: center;
+      }
+      h1 { margin-top: 0; font-size: 1.4rem; }
+      form { display: flex; flex-direction: column; gap: 0.75rem; }
+      input, select, button {
+        padding: 0.7rem;
+        font-size: 1rem;
+        border-radius: 8px;
+        border: 1px solid #c5ced6;
+      }
+      button {
+        background: #083a55;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+      }
+      button:hover { background: #0b4d72; }
+      #result { margin-top: 1.5rem; }
+      #result img { max-width: 100%; image-rendering: pixelated; }
+      #error { color: #b70807; min-height: 1.2rem; margin: 0.75rem 0 0; }
+      a.download { display: inline-block; margin-top: 0.75rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>URL to QR Code</h1>
+      <form id="qr-form">
+        <input
+          id="url"
+          type="text"
+          placeholder="example.com or https://example.com"
+          autocomplete="off"
+          required
+        />
+        <select id="format" aria-label="Image format">
+          <option value="png">PNG</option>
+          <option value="svg">SVG</option>
+        </select>
+        <button type="submit">Generate</button>
+      </form>
+      <p id="error" role="alert"></p>
+      <div id="result"></div>
+    </main>
+
+    <script>
+      const form = document.getElementById("qr-form");
+      const result = document.getElementById("result");
+      const errorEl = document.getElementById("error");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        errorEl.textContent = "";
+        result.innerHTML = "";
+
+        const url = document.getElementById("url").value;
+        const format = document.getElementById("format").value;
+        const endpoint = `/api/qr?url=${encodeURIComponent(url)}&format=${format}`;
+
+        try {
+          const response = await fetch(endpoint);
+          if (!response.ok) {
+            const data = await response.json();
+            errorEl.textContent = data.error || "Something went wrong.";
+            return;
+          }
+          const blob = await response.blob();
+          const objectUrl = URL.createObjectURL(blob);
+
+          const img = document.createElement("img");
+          img.src = objectUrl;
+          img.alt = "QR code for the entered URL";
+
+          const link = document.createElement("a");
+          link.href = objectUrl;
+          link.download = `qr-code.${format}`;
+          link.className = "download";
+          link.textContent = "Download";
+
+          result.append(img, document.createElement("br"), link);
+        } catch {
+          errorEl.textContent = "Could not reach the server.";
+        }
+      });
+    </script>
+  </body>
+</html>

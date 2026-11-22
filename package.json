@@ -1,18 +1,24 @@
 {
+  "name": "qr-code-project",
+  "version": "2.0.0",
+  "description": "URL to QR code generator: an Express web app with a REST endpoint, plus the original command-line tool.",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "cli": "node cli.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
-    "fs": "^0.0.1-security",
-    "inquirer": "^9.3.8",
+    "express": "^5.2.1",
+    "inquirer": "^9.3.7",
     "qr-image": "^3.2.0"
   },
-  "name": "qrcode",
-  "version": "1.0.0",
-  "type": "module",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   },
-  "author": "Hamzadrill",
-  "license": "ISC",
-  "description": "less",
-  "keywords": []
+  "license": "ISC"
 }
